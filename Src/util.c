@@ -443,6 +443,9 @@ void beepShort(uint8_t freq) {
     buzzerFreq = freq;
     HAL_Delay(100);
     buzzerFreq = 0;
+    #if BOARD_VARIANT == 2
+    HAL_Delay(60);    // active buzzer has a fixed pitch: add a gap so consecutive notes stay distinguishable
+    #endif
 }
 
 void beepShortMany(uint8_t cnt, int8_t dir) {

@@ -157,9 +157,13 @@ void DMA1_Channel1_IRQHandler(void) {
         buzzerIdx = 1;
       }
     }
+#if BOARD_VARIANT == 2   // active buzzer (own oscillator): drive DC level, pitch is fixed by the buzzer
+    HAL_GPIO_WritePin(BUZZER_PORT, BUZZER_PIN, (buzzerIdx <= buzzerCount || buzzerCount == 0) ? GPIO_PIN_SET : GPIO_PIN_RESET);
+#else
     if (buzzerTimer % buzzerFreq == 0 && (buzzerIdx <= buzzerCount || buzzerCount == 0)) {
       HAL_GPIO_TogglePin(BUZZER_PORT, BUZZER_PIN);
     }
+#endif
   } else if (buzzerPrev) {
       HAL_GPIO_WritePin(BUZZER_PORT, BUZZER_PIN, GPIO_PIN_RESET);
       buzzerPrev = 0;

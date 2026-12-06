@@ -364,6 +364,10 @@ void MX_GPIO_Init(void) {
   __HAL_RCC_GPIOB_CLK_ENABLE();
   __HAL_RCC_GPIOC_CLK_ENABLE();
 
+  #if BOARD_VARIANT == 2
+  __HAL_AFIO_REMAP_SWJ_NOJTAG();   // free PA15 (buzzer), keep SWD
+  #endif
+
   GPIO_InitStruct.Mode  = GPIO_MODE_INPUT;
   GPIO_InitStruct.Pull  = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
@@ -630,10 +634,12 @@ void MX_ADC1_Init(void) {
   sConfig.Rank    = 3;
   HAL_ADC_ConfigChannel(&hadc1, &sConfig);
 
-  #if BOARD_VARIANT == 0
+  #if BOARD_VARIANT == 0 || BOARD_VARIANT == 2
   sConfig.Channel = ADC_CHANNEL_12;  // pc2 vbat
   #elif BOARD_VARIANT == 1
   sConfig.Channel = ADC_CHANNEL_1;   // pa1 vbat
+  #else
+  #error "Unknown BOARD_VARIANT"
   #endif
   sConfig.Rank    = 4;
   HAL_ADC_ConfigChannel(&hadc1, &sConfig);

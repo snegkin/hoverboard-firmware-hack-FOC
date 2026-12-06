@@ -103,7 +103,7 @@
 // #define DCLINK_ADC ADC3
 // #define DCLINK_CHANNEL
 
-#if BOARD_VARIANT == 0
+#if BOARD_VARIANT == 0 || BOARD_VARIANT == 2
 #define DCLINK_PIN GPIO_PIN_2
 #define DCLINK_PORT GPIOC
 #elif BOARD_VARIANT == 1
@@ -114,8 +114,13 @@
 // #define DCLINK_PULLUP 30000
 // #define DCLINK_PULLDOWN 1000
 
+#if BOARD_VARIANT == 2   // AT32F403 board: LED on PC14
+#define LED_PIN GPIO_PIN_14
+#define LED_PORT GPIOC
+#else
 #define LED_PIN GPIO_PIN_2
 #define LED_PORT GPIOB
+#endif
 
 #if BOARD_VARIANT == 0
 #define BUZZER_PIN GPIO_PIN_4
@@ -123,6 +128,9 @@
 #elif BOARD_VARIANT == 1
 #define BUZZER_PIN GPIO_PIN_13
 #define BUZZER_PORT GPIOC
+#elif BOARD_VARIANT == 2   // AT32F403 board: buzzer on PA15 (JTDI, JTAG must be disabled)
+#define BUZZER_PIN GPIO_PIN_15
+#define BUZZER_PORT GPIOA
 #endif
 
 // UNUSED/REDUNDANT
@@ -135,9 +143,12 @@
 #elif BOARD_VARIANT == 1
 #define OFF_PIN GPIO_PIN_15
 #define OFF_PORT GPIOC
+#elif BOARD_VARIANT == 2   // AT32F403 board: power latch on PC9
+#define OFF_PIN GPIO_PIN_9
+#define OFF_PORT GPIOC
 #endif
 
-#if BOARD_VARIANT == 0
+#if BOARD_VARIANT == 0 || BOARD_VARIANT == 2
 #define BUTTON_PIN GPIO_PIN_1
 #define BUTTON_PORT GPIOA
 #elif BOARD_VARIANT == 1
@@ -145,7 +156,7 @@
 #define BUTTON_PORT GPIOB
 #endif
 
-#if BOARD_VARIANT == 0
+#if BOARD_VARIANT == 0 || BOARD_VARIANT == 2
 #define CHARGER_PIN GPIO_PIN_12
 #define CHARGER_PORT GPIOA
 #elif BOARD_VARIANT == 1
