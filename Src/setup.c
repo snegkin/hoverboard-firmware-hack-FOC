@@ -620,7 +620,11 @@ void MX_ADC1_Init(void) {
   HAL_ADCEx_MultiModeConfigChannel(&hadc1, &multimode);
 
   sConfig.SamplingTime = ADC_SAMPLETIME_1CYCLE_5;
+  #if BOARD_VARIANT == 3
+  sConfig.Channel = ADC_CHANNEL_12;  // pc2 right DC current (GD32 board)
+  #else
   sConfig.Channel = ADC_CHANNEL_11;  // pc1 left cur  ->  right
+  #endif
   sConfig.Rank    = 1;
   HAL_ADC_ConfigChannel(&hadc1, &sConfig);
 
@@ -638,6 +642,8 @@ void MX_ADC1_Init(void) {
   sConfig.Channel = ADC_CHANNEL_12;  // pc2 vbat
   #elif BOARD_VARIANT == 1
   sConfig.Channel = ADC_CHANNEL_1;   // pa1 vbat
+  #elif BOARD_VARIANT == 3
+  sConfig.Channel = ADC_CHANNEL_10;  // pc0 vbat (GD32 board)
   #else
   #error "Unknown BOARD_VARIANT"
   #endif
@@ -688,7 +694,11 @@ void MX_ADC2_Init(void) {
 
  
   sConfig.SamplingTime = ADC_SAMPLETIME_1CYCLE_5;
+  #if BOARD_VARIANT == 3
+  sConfig.Channel = ADC_CHANNEL_1;   // pa1 left DC current (GD32 board)
+  #else
   sConfig.Channel = ADC_CHANNEL_10;  // pc0 right cur   -> left
+  #endif
   sConfig.Rank    = 1;
   HAL_ADC_ConfigChannel(&hadc2, &sConfig);
 

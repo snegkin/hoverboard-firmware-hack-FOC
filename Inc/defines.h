@@ -26,6 +26,23 @@
 #include "stm32f1xx_hal.h"
 #include "config.h"
 
+#if BOARD_VARIANT == 3   // GD32F103 board: halls PB6-8 and PC9/PC10/PA12 (U/V/W order and left/right not yet verified with motors)
+#define LEFT_HALL_U_PIN GPIO_PIN_6
+#define LEFT_HALL_V_PIN GPIO_PIN_7
+#define LEFT_HALL_W_PIN GPIO_PIN_8
+
+#define LEFT_HALL_U_PORT GPIOB
+#define LEFT_HALL_V_PORT GPIOB
+#define LEFT_HALL_W_PORT GPIOB
+
+#define RIGHT_HALL_U_PIN GPIO_PIN_9
+#define RIGHT_HALL_V_PIN GPIO_PIN_10
+#define RIGHT_HALL_W_PIN GPIO_PIN_12
+
+#define RIGHT_HALL_U_PORT GPIOC
+#define RIGHT_HALL_V_PORT GPIOC
+#define RIGHT_HALL_W_PORT GPIOA
+#else
 #define LEFT_HALL_U_PIN GPIO_PIN_5
 #define LEFT_HALL_V_PIN GPIO_PIN_6
 #define LEFT_HALL_W_PIN GPIO_PIN_7
@@ -41,6 +58,7 @@
 #define RIGHT_HALL_U_PORT GPIOC
 #define RIGHT_HALL_V_PORT GPIOC
 #define RIGHT_HALL_W_PORT GPIOC
+#endif
 
 #define LEFT_TIM TIM8
 #define LEFT_TIM_U CCR1
@@ -80,11 +98,16 @@
 // #define LEFT_U_CUR_ADC ADC1
 // #define LEFT_V_CUR_ADC ADC1
 
+#if BOARD_VARIANT == 3   // GD32F103 board: PC0 is battery voltage, left DC current on PA1 (not yet verified under load)
+#define LEFT_DC_CUR_PIN GPIO_PIN_1
+#define LEFT_DC_CUR_PORT GPIOA
+#else
 #define LEFT_DC_CUR_PIN GPIO_PIN_0
+#define LEFT_DC_CUR_PORT GPIOC
+#endif
 #define LEFT_U_CUR_PIN GPIO_PIN_0
 #define LEFT_V_CUR_PIN GPIO_PIN_3
 
-#define LEFT_DC_CUR_PORT GPIOC
 #define LEFT_U_CUR_PORT GPIOA
 #define LEFT_V_CUR_PORT GPIOC
 
@@ -92,7 +115,11 @@
 // #define RIGHT_U_CUR_ADC ADC2
 // #define RIGHT_V_CUR_ADC ADC2
 
+#if BOARD_VARIANT == 3   // GD32F103 board: right DC current on PC2 (not yet verified under load)
+#define RIGHT_DC_CUR_PIN GPIO_PIN_2
+#else
 #define RIGHT_DC_CUR_PIN GPIO_PIN_1
+#endif
 #define RIGHT_U_CUR_PIN GPIO_PIN_4
 #define RIGHT_V_CUR_PIN GPIO_PIN_5
 
@@ -109,6 +136,9 @@
 #elif BOARD_VARIANT == 1
 #define DCLINK_PIN GPIO_PIN_1
 #define DCLINK_PORT GPIOA
+#elif BOARD_VARIANT == 3   // GD32F103 board: battery voltage on PC0
+#define DCLINK_PIN GPIO_PIN_0
+#define DCLINK_PORT GPIOC
 #endif
 
 // #define DCLINK_PULLUP 30000
@@ -131,6 +161,9 @@
 #elif BOARD_VARIANT == 2   // AT32F403 board: buzzer on PA15 (JTDI, JTAG must be disabled)
 #define BUZZER_PIN GPIO_PIN_15
 #define BUZZER_PORT GPIOA
+#elif BOARD_VARIANT == 3   // GD32F103 board: buzzer on PC15
+#define BUZZER_PIN GPIO_PIN_15
+#define BUZZER_PORT GPIOC
 #endif
 
 // UNUSED/REDUNDANT
@@ -146,6 +179,9 @@
 #elif BOARD_VARIANT == 2   // AT32F403 board: power latch on PC9
 #define OFF_PIN GPIO_PIN_9
 #define OFF_PORT GPIOC
+#elif BOARD_VARIANT == 3   // GD32F103 board: power latch on PC13
+#define OFF_PIN GPIO_PIN_13
+#define OFF_PORT GPIOC
 #endif
 
 #if BOARD_VARIANT == 0 || BOARD_VARIANT == 2
@@ -154,12 +190,15 @@
 #elif BOARD_VARIANT == 1
 #define BUTTON_PIN GPIO_PIN_9
 #define BUTTON_PORT GPIOB
+#elif BOARD_VARIANT == 3   // GD32F103 board: power button on PC14 (high = pressed)
+#define BUTTON_PIN GPIO_PIN_14
+#define BUTTON_PORT GPIOC
 #endif
 
 #if BOARD_VARIANT == 0 || BOARD_VARIANT == 2
 #define CHARGER_PIN GPIO_PIN_12
 #define CHARGER_PORT GPIOA
-#elif BOARD_VARIANT == 1
+#elif BOARD_VARIANT == 1 || BOARD_VARIANT == 3   // variant 3: PA12 is a hall input
 #define CHARGER_PIN GPIO_PIN_11
 #define CHARGER_PORT GPIOA
 #endif

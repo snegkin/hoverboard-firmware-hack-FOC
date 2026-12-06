@@ -64,7 +64,7 @@
  * 1 - Alternate board type with different pin mapping for DCLINK, Buzzer and ON/OFF, Button and Charger
 */
 #ifndef BOARD_VARIANT
-#define BOARD_VARIANT           0         // change if board with alternate pin mapping (2 = AT32F403 board: latch PC9, buzzer PA15, LED PC14)
+#define BOARD_VARIANT           0         // change if board with alternate pin mapping (2 = AT32F403 board: latch PC9, buzzer PA15, LED PC14; 3 = GD32F103 board: latch PC13, button PC14, buzzer PC15, vbat PC0)
 #endif
 // ######################## END OF BOARD VARIANT ###############################
 
@@ -78,6 +78,9 @@
 #if BOARD_VARIANT == 2   // AT32F403 board: measured 1517 @ 38.00 V (lab PSU)
 #define BAT_CALIB_REAL_VOLTAGE  3800
 #define BAT_CALIB_ADC           1517
+#elif BOARD_VARIANT == 3 // GD32F103 board: measured 1525 @ 38.0 V, 1366 @ 34.0 V (lab PSU)
+#define BAT_CALIB_REAL_VOLTAGE  3800
+#define BAT_CALIB_ADC           1525
 #else
 #define BAT_CALIB_REAL_VOLTAGE  3970      // input voltage measured by multimeter (multiplied by 100). In this case 43.00 V * 100 = 4300
 #define BAT_CALIB_ADC           1492      // adc-value measured by mainboard (value nr 5 on UART debug output)
