@@ -101,6 +101,15 @@ InputStruct input2[INPUTS_NR] = { {0, 0, 0, PRI_INPUT2} };
 
 int16_t  speedAvg;                      // average measured speed
 int16_t  speedAvgAbs;                   // average measured speed in absolute
+#ifdef BENCH_CMD
+volatile int16_t bench_brake      = 0;    // written by debugger: input1 command
+volatile int16_t bench_throttle   = 0;    // written by debugger: input2 command
+volatile uint8_t bench_seq        = 0;    // host heartbeat: must change at least every 0.3 s
+volatile uint8_t bench_stale      = 0;    // main loops since last heartbeat
+volatile uint8_t bench_hall_perm[2] = {0, 0};  // hall order permutation 0..5 for left/right
+volatile uint8_t bench_hall_swap  = 0;    // 1 = swap left and right hall connectors
+volatile uint8_t bench_motor      = 0;    // motors that get the command: bit0 = left, bit1 = right
+#endif
 uint8_t  timeoutFlgADC    = 0;          // Timeout Flag for ADC Protection:    0 = OK, 1 = Problem detected (line disconnected or wrong ADC data)
 uint8_t  timeoutFlgSerial = 0;          // Timeout Flag for Rx Serial command: 0 = OK, 1 = Problem detected (line disconnected or wrong Rx data)
 
@@ -1066,6 +1075,18 @@ void readCommand(void) {
     #endif
 
     handleTimeout();
+
+    #ifdef BENCH_CMD
+    {
+      static uint8_t seq_prev = 0;
+      if (bench_seq != seq_prev) { seq_prev = bench_seq; bench_stale = 0; }
+      else if (bench_stale < 255) { bench_stale++; }
+      if (bench_stale > 60) { bench_brake = 0; bench_throttle = 0; }   // 60 loops * 5 ms = 0.3 s
+      timeoutFlgADC = 0;
+      input1[inIdx].cmd = CLAMP(bench_brake,    -BENCH_CMD_MAX, BENCH_CMD_MAX);
+      input2[inIdx].cmd = CLAMP(bench_throttle, -BENCH_CMD_MAX, BENCH_CMD_MAX);
+    }
+    #endif
 
     #ifdef VARIANT_HOVERCAR
     if (inIdx == CONTROL_ADC) {

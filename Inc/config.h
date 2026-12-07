@@ -63,6 +63,12 @@
  * 0 - Default board type
  * 1 - Alternate board type with different pin mapping for DCLINK, Buzzer and ON/OFF, Button and Charger
 */
+// Bench mode (hoverflash): commands, hall order and hall/bridge assignment are written by the debugger.
+// Inputs from the handles are ignored. Watchdog: the host must change bench_seq at least every 0.3 s,
+// otherwise commands drop to 0. Throttle/brake clamped to +/-BENCH_CMD_MAX. Never for driving.
+// #define BENCH_CMD
+#define BENCH_CMD_MAX           100
+
 #ifndef BOARD_VARIANT
 #define BOARD_VARIANT           0         // change if board with alternate pin mapping (2 = AT32F403 board: latch PC9, buzzer PA15, LED PC14; 3 = GD32F103 board: latch PC13, button PC14, buzzer PC15, vbat PC0)
 #endif

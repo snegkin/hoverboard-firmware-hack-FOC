@@ -189,6 +189,11 @@ void DMA1_Channel1_IRQHandler(void) {
   }
   OverrunFlag = true;
 
+#ifdef BENCH_CMD
+  extern volatile uint8_t bench_hall_perm[2];
+  extern volatile uint8_t bench_hall_swap;
+  extern volatile uint8_t bench_motor;
+#endif
   /* Make sure to stop BOTH motors in case of an error */
   enableFin = enable && !rtY_Left.z_errCode && !rtY_Right.z_errCode;
  
@@ -197,11 +202,28 @@ void DMA1_Channel1_IRQHandler(void) {
     uint8_t hall_ul = !(LEFT_HALL_U_PORT->IDR & LEFT_HALL_U_PIN);
     uint8_t hall_vl = !(LEFT_HALL_V_PORT->IDR & LEFT_HALL_V_PIN);
     uint8_t hall_wl = !(LEFT_HALL_W_PORT->IDR & LEFT_HALL_W_PIN);
+#ifdef BENCH_CMD
+    uint8_t hall_ur = !(RIGHT_HALL_U_PORT->IDR & RIGHT_HALL_U_PIN);
+    uint8_t hall_vr = !(RIGHT_HALL_V_PORT->IDR & RIGHT_HALL_V_PIN);
+    uint8_t hall_wr = !(RIGHT_HALL_W_PORT->IDR & RIGHT_HALL_W_PIN);
+    {
+      static const uint8_t perm[6][3] = {{0,1,2},{0,2,1},{1,0,2},{1,2,0},{2,0,1},{2,1,0}};
+      uint8_t l[3] = {hall_ul, hall_vl, hall_wl}, r[3] = {hall_ur, hall_vr, hall_wr};
+      uint8_t *a = bench_hall_swap ? r : l, *b = bench_hall_swap ? l : r;
+      const uint8_t *pl = perm[bench_hall_perm[0] % 6], *pr = perm[bench_hall_perm[1] % 6];
+      hall_ul = a[pl[0]]; hall_vl = a[pl[1]]; hall_wl = a[pl[2]];
+      hall_ur = b[pr[0]]; hall_vr = b[pr[1]]; hall_wr = b[pr[2]];
+    }
+#endif
 
     /* Set motor inputs here */
     rtU_Left.b_motEna     = enableFin;
     rtU_Left.z_ctrlModReq = ctrlModReq;  
+#ifdef BENCH_CMD
+    rtU_Left.r_inpTgt     = (bench_motor & 1) ? pwml : 0;
+#else
     rtU_Left.r_inpTgt     = pwml;
+#endif
     rtU_Left.b_hallA      = hall_ul;
     rtU_Left.b_hallB      = hall_vl;
     rtU_Left.b_hallC      = hall_wl;
@@ -240,14 +262,20 @@ void DMA1_Channel1_IRQHandler(void) {
 
   // ========================= RIGHT MOTOR ===========================  
     // Get hall sensors values
+#ifndef BENCH_CMD   // bench mode: read together with the left ones (see above)
     uint8_t hall_ur = !(RIGHT_HALL_U_PORT->IDR & RIGHT_HALL_U_PIN);
     uint8_t hall_vr = !(RIGHT_HALL_V_PORT->IDR & RIGHT_HALL_V_PIN);
     uint8_t hall_wr = !(RIGHT_HALL_W_PORT->IDR & RIGHT_HALL_W_PIN);
+#endif
 
     /* Set motor inputs here */
     rtU_Right.b_motEna      = enableFin;
     rtU_Right.z_ctrlModReq  = ctrlModReq;
+#ifdef BENCH_CMD
+    rtU_Right.r_inpTgt      = (bench_motor & 2) ? pwmr : 0;
+#else
     rtU_Right.r_inpTgt      = pwmr;
+#endif
     rtU_Right.b_hallA       = hall_ur;
     rtU_Right.b_hallB       = hall_vr;
     rtU_Right.b_hallC       = hall_wr;
