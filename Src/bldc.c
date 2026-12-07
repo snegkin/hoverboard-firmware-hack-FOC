@@ -108,6 +108,15 @@ void DMA1_Channel1_IRQHandler(void) {
   // HAL_GPIO_TogglePin(LED_PORT, LED_PIN);
 
   if(offsetcount < 2000) {  // calibrate ADC offsets
+#if BOARD_VARIANT == 2
+    // AT32 board: with the bridge floating (MOE = 0) the phase shunt amplifiers read ~264 counts
+    // (~5 A) away from their zero-current value in operation. Calibrate with the zero voltage
+    // vector applied (all phases 50 %, no current through the motor), as at zero command.
+    LEFT_TIM->LEFT_TIM_U   = LEFT_TIM->LEFT_TIM_V   = LEFT_TIM->LEFT_TIM_W   = pwm_res / 2;
+    RIGHT_TIM->RIGHT_TIM_U = RIGHT_TIM->RIGHT_TIM_V = RIGHT_TIM->RIGHT_TIM_W = pwm_res / 2;
+    LEFT_TIM->BDTR  |= TIM_BDTR_MOE;
+    RIGHT_TIM->BDTR |= TIM_BDTR_MOE;
+#endif
     offsetcount++;
     offsetrlA = (adc_buffer.rlA + offsetrlA) / 2;
     offsetrlB = (adc_buffer.rlB + offsetrlB) / 2;

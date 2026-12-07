@@ -43,6 +43,23 @@
 #define RIGHT_HALL_U_PORT GPIOB
 #define RIGHT_HALL_V_PORT GPIOB
 #define RIGHT_HALL_W_PORT GPIOB
+#elif BOARD_VARIANT == 2   // AT32F403 board: long hall cable on PB3/PB4/PB5 (JTAG pins, JTAG disabled),
+                           // short one on PC10-12 as in variant 0 (found by turning the wheels by hand)
+#define LEFT_HALL_U_PIN GPIO_PIN_3
+#define LEFT_HALL_V_PIN GPIO_PIN_4
+#define LEFT_HALL_W_PIN GPIO_PIN_5
+
+#define LEFT_HALL_U_PORT GPIOB
+#define LEFT_HALL_V_PORT GPIOB
+#define LEFT_HALL_W_PORT GPIOB
+
+#define RIGHT_HALL_U_PIN GPIO_PIN_10
+#define RIGHT_HALL_V_PIN GPIO_PIN_11
+#define RIGHT_HALL_W_PIN GPIO_PIN_12
+
+#define RIGHT_HALL_U_PORT GPIOC
+#define RIGHT_HALL_V_PORT GPIOC
+#define RIGHT_HALL_W_PORT GPIOC
 #else
 #define LEFT_HALL_U_PIN GPIO_PIN_5
 #define LEFT_HALL_V_PIN GPIO_PIN_6
