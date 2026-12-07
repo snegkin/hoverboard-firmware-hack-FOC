@@ -26,22 +26,23 @@
 #include "stm32f1xx_hal.h"
 #include "config.h"
 
-#if BOARD_VARIANT == 3   // GD32F103 board: halls PB6-8 and PC9/PC10/PA12 (U/V/W order and left/right not yet verified with motors)
-#define LEFT_HALL_U_PIN GPIO_PIN_6
-#define LEFT_HALL_V_PIN GPIO_PIN_7
-#define LEFT_HALL_W_PIN GPIO_PIN_8
+#if BOARD_VARIANT == 3   // GD32F103 board: hall order found on the bench (hoverflash spin --search):
+                         // left bridge (TIM8) <- long hall cable PC9/PA12/PC10, right (TIM1) <- PB8/PB7/PB6
+#define LEFT_HALL_U_PIN GPIO_PIN_9
+#define LEFT_HALL_V_PIN GPIO_PIN_12
+#define LEFT_HALL_W_PIN GPIO_PIN_10
 
-#define LEFT_HALL_U_PORT GPIOB
-#define LEFT_HALL_V_PORT GPIOB
-#define LEFT_HALL_W_PORT GPIOB
+#define LEFT_HALL_U_PORT GPIOC
+#define LEFT_HALL_V_PORT GPIOA
+#define LEFT_HALL_W_PORT GPIOC
 
-#define RIGHT_HALL_U_PIN GPIO_PIN_9
-#define RIGHT_HALL_V_PIN GPIO_PIN_10
-#define RIGHT_HALL_W_PIN GPIO_PIN_12
+#define RIGHT_HALL_U_PIN GPIO_PIN_8
+#define RIGHT_HALL_V_PIN GPIO_PIN_7
+#define RIGHT_HALL_W_PIN GPIO_PIN_6
 
-#define RIGHT_HALL_U_PORT GPIOC
-#define RIGHT_HALL_V_PORT GPIOC
-#define RIGHT_HALL_W_PORT GPIOA
+#define RIGHT_HALL_U_PORT GPIOB
+#define RIGHT_HALL_V_PORT GPIOB
+#define RIGHT_HALL_W_PORT GPIOB
 #else
 #define LEFT_HALL_U_PIN GPIO_PIN_5
 #define LEFT_HALL_V_PIN GPIO_PIN_6
