@@ -108,7 +108,7 @@ void DMA1_Channel1_IRQHandler(void) {
   // HAL_GPIO_TogglePin(LED_PORT, LED_PIN);
 
   if(offsetcount < 2000) {  // calibrate ADC offsets
-#if BOARD_VARIANT == 2
+#if defined(BOARD_CUR_CALIB_ZERO_VECTOR)
     // AT32 board: with the bridge floating (MOE = 0) the phase shunt amplifiers read ~264 counts
     // (~5 A) away from their zero-current value in operation. Calibrate with the zero voltage
     // vector applied (all phases 50 %, no current through the motor), as at zero command.
@@ -166,7 +166,7 @@ void DMA1_Channel1_IRQHandler(void) {
         buzzerIdx = 1;
       }
     }
-#if BOARD_VARIANT == 2   // active buzzer (own oscillator): drive DC level, pitch is fixed by the buzzer
+#if defined(BOARD_BUZZER_ACTIVE)   // active buzzer (own oscillator): drive DC level, pitch is fixed by the buzzer
     HAL_GPIO_WritePin(BUZZER_PORT, BUZZER_PIN, (buzzerIdx <= buzzerCount || buzzerCount == 0) ? GPIO_PIN_SET : GPIO_PIN_RESET);
 #else
     if (buzzerTimer % buzzerFreq == 0 && (buzzerIdx <= buzzerCount || buzzerCount == 0)) {

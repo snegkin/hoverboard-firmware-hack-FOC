@@ -81,7 +81,9 @@
  * Then you can verify voltage on debug output value 6 (to get calibrated voltage multiplied by 100).
 */
 #define BAT_FILT_COEF           655       // battery voltage filter coefficient in fixed-point. coef_fixedPoint = coef_floatingPoint * 2^16. In this case 655 = 0.01 * 2^16
-#if BOARD_VARIANT == 2   // AT32F403 board: measured 1517 @ 38.00 V (lab PSU)
+#if defined(BOARD_CUSTOM)
+// BAT_CALIB_REAL_VOLTAGE / BAT_CALIB_ADC come from board_custom.h
+#elif BOARD_VARIANT == 2   // AT32F403 board: measured 1517 @ 38.00 V (lab PSU)
 #define BAT_CALIB_REAL_VOLTAGE  3800
 #define BAT_CALIB_ADC           1517
 #elif BOARD_VARIANT == 3 // GD32F103 board: measured 1525 @ 38.0 V, 1366 @ 34.0 V (lab PSU)

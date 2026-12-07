@@ -364,8 +364,8 @@ void MX_GPIO_Init(void) {
   __HAL_RCC_GPIOB_CLK_ENABLE();
   __HAL_RCC_GPIOC_CLK_ENABLE();
 
-  #if BOARD_VARIANT == 2
-  __HAL_AFIO_REMAP_SWJ_NOJTAG();   // free PA15 (buzzer), keep SWD
+  #if defined(BOARD_NOJTAG)
+  __HAL_AFIO_REMAP_SWJ_NOJTAG();   // JTAG pins as GPIO, keep SWD
   #endif
 
   GPIO_InitStruct.Mode  = GPIO_MODE_INPUT;
@@ -620,33 +620,21 @@ void MX_ADC1_Init(void) {
   HAL_ADCEx_MultiModeConfigChannel(&hadc1, &multimode);
 
   sConfig.SamplingTime = ADC_SAMPLETIME_1CYCLE_5;
-  #if BOARD_VARIANT == 3
-  sConfig.Channel = ADC_CHANNEL_12;  // pc2 right DC current (GD32 board)
-  #else
-  sConfig.Channel = ADC_CHANNEL_11;  // pc1 left cur  ->  right
-  #endif
+  sConfig.Channel = ADC_CH_DCR;      // right DC current
   sConfig.Rank    = 1;
   HAL_ADC_ConfigChannel(&hadc1, &sConfig);
 
   // sConfig.SamplingTime = ADC_SAMPLETIME_1CYCLE_5;
   sConfig.SamplingTime = ADC_SAMPLETIME_7CYCLES_5;
-  sConfig.Channel = ADC_CHANNEL_0;  // pa0 right a   ->  left
+  sConfig.Channel = ADC_CH_RLA;      // left phase A
   sConfig.Rank    = 2;
   HAL_ADC_ConfigChannel(&hadc1, &sConfig);
 
-  sConfig.Channel = ADC_CHANNEL_14;  // pc4 left b   -> right
+  sConfig.Channel = ADC_CH_RRB;      // right phase B
   sConfig.Rank    = 3;
   HAL_ADC_ConfigChannel(&hadc1, &sConfig);
 
-  #if BOARD_VARIANT == 0 || BOARD_VARIANT == 2
-  sConfig.Channel = ADC_CHANNEL_12;  // pc2 vbat
-  #elif BOARD_VARIANT == 1
-  sConfig.Channel = ADC_CHANNEL_1;   // pa1 vbat
-  #elif BOARD_VARIANT == 3
-  sConfig.Channel = ADC_CHANNEL_10;  // pc0 vbat (GD32 board)
-  #else
-  #error "Unknown BOARD_VARIANT"
-  #endif
+  sConfig.Channel = ADC_CH_VBAT;     // battery voltage
   sConfig.Rank    = 4;
   HAL_ADC_ConfigChannel(&hadc1, &sConfig);
 
@@ -694,21 +682,17 @@ void MX_ADC2_Init(void) {
 
  
   sConfig.SamplingTime = ADC_SAMPLETIME_1CYCLE_5;
-  #if BOARD_VARIANT == 3
-  sConfig.Channel = ADC_CHANNEL_1;   // pa1 left DC current (GD32 board)
-  #else
-  sConfig.Channel = ADC_CHANNEL_10;  // pc0 right cur   -> left
-  #endif
+  sConfig.Channel = ADC_CH_DCL;      // left DC current
   sConfig.Rank    = 1;
   HAL_ADC_ConfigChannel(&hadc2, &sConfig);
 
   // sConfig.SamplingTime = ADC_SAMPLETIME_1CYCLE_5;
   sConfig.SamplingTime = ADC_SAMPLETIME_7CYCLES_5;
-  sConfig.Channel = ADC_CHANNEL_13;  // pc3 right b   -> left
+  sConfig.Channel = ADC_CH_RLB;      // left phase B
   sConfig.Rank    = 2;
   HAL_ADC_ConfigChannel(&hadc2, &sConfig);
 
-  sConfig.Channel = ADC_CHANNEL_15;  // pc5 left c   -> right
+  sConfig.Channel = ADC_CH_RRC;      // right phase C
   sConfig.Rank    = 3;
   HAL_ADC_ConfigChannel(&hadc2, &sConfig);
 
