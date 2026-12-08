@@ -1594,14 +1594,38 @@ void poweroff(void) {
     HAL_Delay(100);
   }
   saveConfig();
+  #ifdef POWER_KEY
+    // Power off with the key still on (low battery, overheat): releasing the latch now would leave the board
+    // half-powered through the key circuit, rebooting over and over. Motors stay off (enable = 0, the main loop
+    // no longer runs); beep once a second until the key is turned off, then release the latch.
+    uint16_t keyOffMs = 0;
+    for (uint32_t t = 0; keyOffMs < POWER_KEY_OFF_MS; t += 10) {
+      ADC3->CR2 |= ADC_CR2_SWSTART;
+      HAL_Delay(10);
+      keyOffMs = (ADC3->DR < POWER_KEY_OFF_ADC) ? keyOffMs + 10 : 0;
+      buzzerFreq = (t % 1000 < 100) ? 6 : 0;
+    }
+    buzzerFreq = 0;
+  #endif
   HAL_GPIO_WritePin(OFF_PORT, OFF_PIN, GPIO_PIN_RESET);
   while(1) {}
 }
 
 
 void poweroffPressCheck(void) {
-  #ifdef POWER_KEY
-    return;             // the key holds the button input on: turning the key off cuts the power
+  #ifdef POWER_KEY     // called every main loop (DELAY_IN_MAIN_LOOP ms): key off for POWER_KEY_OFF_MS -> power off
+    static uint16_t keyOffMs = 0;
+    if (ADC3->SR & ADC_SR_EOC) {
+      keyOffMs = (ADC3->DR < POWER_KEY_OFF_ADC) ? keyOffMs + DELAY_IN_MAIN_LOOP : 0;   // reading DR clears EOC
+      if (keyOffMs >= POWER_KEY_OFF_MS) {
+        #if defined(DEBUG_SERIAL_USART2) || defined(DEBUG_SERIAL_USART3)
+          printf("Powering off, the key was turned off\r\n");
+        #endif
+        poweroff();
+      }
+    }
+    ADC3->CR2 |= ADC_CR2_SWSTART;
+    return;
   #endif
   #if !defined(VARIANT_HOVERBOARD) && !defined(VARIANT_TRANSPOTTER)
     if(HAL_GPIO_ReadPin(BUTTON_PORT, BUTTON_PIN)) {

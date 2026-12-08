@@ -201,8 +201,10 @@
 // Default settings will be applied at the end of this config file if not set before
 #define INACTIVITY_TIMEOUT        8       // Minutes of not driving until poweroff. it is not very precise.
 // #define POWER_KEY                       // Ignition key instead of the power button: the key keeps the button circuit closed
-                                          // while on. No power latch, the button is ignored, no inactivity poweroff:
-                                          // the board is powered exactly as long as the key is on.
+                                          // while on. The latch holds the power as usual; the button input is read by ADC3,
+                                          // key off for 100 ms -> poweroff. No inactivity poweroff, no button calibration.
+                                          // Low battery / overheat: motors off, a beep a second until the key is turned off.
+                                          // Boards with the button on PA1 only (variants 0 and 2).
 #define BEEPS_BACKWARD            1       // 0 or 1
 #define ADC_MARGIN                100     // ADC input margin applied on the raw ADC min and max to make sure the MIN and MAX values are reached even in the presence of noise
 #define ADC_PROTECT_TIMEOUT       100     // ADC Protection: number of wrong / missing input commands before safety state is taken

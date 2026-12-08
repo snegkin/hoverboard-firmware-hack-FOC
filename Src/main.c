@@ -211,9 +211,10 @@ int main(void) {
   MX_ADC2_Init();
   BLDC_Init();        // BLDC Controller Init
 
-  #ifndef POWER_KEY
   HAL_GPIO_WritePin(OFF_PORT, OFF_PIN, GPIO_PIN_SET);   // Activate Latch
-  #endif                // POWER_KEY: powered through the key, the latch stays off
+  #ifdef POWER_KEY      // the key alone cannot hold the board at a low battery: latch on, the key is watched by ADC3
+  MX_ADC3_Init();
+  #endif
   Input_Lim_Init();   // Input Limitations Init
   Input_Init();       // Input Init
 

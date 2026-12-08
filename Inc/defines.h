@@ -219,6 +219,10 @@
 #define BUTTON_PORT GPIOC
 #endif
 
+#if defined(POWER_KEY) && (BOARD_VARIANT == 0 || BOARD_VARIANT == 2)
+#define BUTTON_ADC_CH           ADC_CHANNEL_1    // PA1 = ADC123_IN1 (POWER_KEY, see below)
+#endif
+
 #if BOARD_VARIANT == 0 || BOARD_VARIANT == 2
 #define CHARGER_PIN GPIO_PIN_12
 #define CHARGER_PORT GPIOA
@@ -256,6 +260,21 @@
 #endif
 
 #endif  // BOARD_CUSTOM
+
+// POWER_KEY: the key keeps the button circuit closed. On these boards the button input is a divider from the
+// battery (1.76 V at 38 V on the STM32 board), too low for a digital input below ~36 V, so it is read by
+// ADC3 (not used by the motor control) and compared with POWER_KEY_OFF_ADC.
+#ifdef POWER_KEY
+  #ifndef BUTTON_ADC_CH
+  #error "POWER_KEY: the power button of this board is not on an ADC input (PA0-PA3)"
+  #endif
+  #ifndef POWER_KEY_OFF_ADC
+  #define POWER_KEY_OFF_ADC       300     // button input below this (0.24 V) = key off
+  #endif
+  #ifndef POWER_KEY_OFF_MS
+  #define POWER_KEY_OFF_MS        100     // key off for this long -> power off
+  #endif
+#endif
 
 #if defined(CONTROL_PPM_LEFT)
 #define PPM_PIN             GPIO_PIN_3

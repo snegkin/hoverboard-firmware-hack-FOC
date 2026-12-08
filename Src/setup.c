@@ -404,8 +404,15 @@ void MX_GPIO_Init(void) {
 
   GPIO_InitStruct.Pull = GPIO_NOPULL;
 
+  #ifdef POWER_KEY
+  GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;    // the key is read by ADC3 (see defines.h)
   GPIO_InitStruct.Pin = BUTTON_PIN;
   HAL_GPIO_Init(BUTTON_PORT, &GPIO_InitStruct);
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  #else
+  GPIO_InitStruct.Pin = BUTTON_PIN;
+  HAL_GPIO_Init(BUTTON_PORT, &GPIO_InitStruct);
+  #endif
 
 
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
@@ -708,3 +715,22 @@ void MX_ADC2_Init(void) {
   hadc2.Instance->CR2 |= ADC_CR2_DMA;
   __HAL_ADC_ENABLE(&hadc2);
 }
+
+#ifdef POWER_KEY
+/* ADC3: the power key on the button input, single conversions started by software from the main loop */
+void MX_ADC3_Init(void) {
+  __HAL_RCC_ADC3_CLK_ENABLE();
+  ADC3->CR1  = 0;
+  ADC3->CR2  = ADC_CR2_ADON;
+  HAL_Delay(1);
+  ADC3->CR2 |= ADC_CR2_RSTCAL;
+  while (ADC3->CR2 & ADC_CR2_RSTCAL) {}
+  ADC3->CR2 |= ADC_CR2_CAL;
+  while (ADC3->CR2 & ADC_CR2_CAL) {}
+  ADC3->SMPR2 = 7U << (3U * BUTTON_ADC_CH);              // 239.5 cycles: the divider has a high impedance
+  ADC3->SQR1  = 0;                                       // one conversion
+  ADC3->SQR3  = BUTTON_ADC_CH;
+  ADC3->CR2   = ADC_CR2_ADON | ADC_CR2_EXTTRIG | ADC_CR2_EXTSEL;   // trigger: SWSTART
+  ADC3->CR2  |= ADC_CR2_SWSTART;
+}
+#endif
