@@ -1600,6 +1600,9 @@ void poweroff(void) {
 
 
 void poweroffPressCheck(void) {
+  #ifdef POWER_KEY
+    return;             // the key holds the button input on: turning the key off cuts the power
+  #endif
   #if !defined(VARIANT_HOVERBOARD) && !defined(VARIANT_TRANSPOTTER)
     if(HAL_GPIO_ReadPin(BUTTON_PORT, BUTTON_PIN)) {
       uint16_t cnt_press = 0;
